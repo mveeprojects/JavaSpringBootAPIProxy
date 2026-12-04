@@ -120,7 +120,7 @@ Run `./startup.sh` from the root of the project to run the tests, build the JAR 
 
 A useful command to keep an eye on running docker containers `watch -n1 'docker ps -a --format "table {{.ID}}\t{{.Names}}\t{{.Ports}}\t{{.Status}}"'`.
 
-Follow the app logs with `docker-compose logs -f application`.
+Follow the app logs with `docker-compose logs -f auxilium`.
 
 To shut everything down without re-running, just run `docker-compose down`.
 
