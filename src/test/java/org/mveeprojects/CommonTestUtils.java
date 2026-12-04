@@ -1,11 +1,17 @@
 package org.mveeprojects;
 
-import java.net.URI;
+import org.mveeprojects.config.APIConfig;
+import org.mveeprojects.config.DownstreamConfig;
+
+import java.util.List;
+
+import static org.mveeprojects.config.ServiceName.HISTORY;
+import static org.mveeprojects.config.ServiceName.INFO;
 
 public interface CommonTestUtils {
 
-    String id = "123";
-    String path = "/abc/" + id;
+    String id = "abc";
+    String path = "/customer/info/" + id;
     String body = "{\n" +
             "\"customer_id\" : \"abc\",\n" +
             "\"name\" : \"Mark\",\n" +
@@ -14,5 +20,11 @@ public interface CommonTestUtils {
             "\t\"phone\" : \"1234\"\n" +
             "}\n" +
             "}";
-    String uriString = "http://wiremock:8080" + path;
+
+    static DownstreamConfig downstreamConfig(String host) {
+        return new DownstreamConfig(
+                new APIConfig(INFO, host, "customer/info"),
+                new APIConfig(HISTORY, host, "customer/history"),
+                List.of("email", "phone"));
+    }
 }

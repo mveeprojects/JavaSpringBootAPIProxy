@@ -1,32 +1,22 @@
 package org.mveeprojects.config;
 
-public class DownstreamConfig {
+import java.util.List;
+import java.util.Map;
 
-    String historyapihostname;
-    int historyapiport;
-    String infoapihostname;
-    int infoapiport;
+import static org.mveeprojects.config.ServiceName.HISTORY;
+import static org.mveeprojects.config.ServiceName.INFO;
 
-    public DownstreamConfig(String historyapihostname, int historyapiport, String infoapihostname, int infoapiport) {
-        this.historyapihostname = historyapihostname;
-        this.historyapiport = historyapiport;
-        this.infoapihostname = infoapihostname;
-        this.infoapiport = infoapiport;
+public record DownstreamConfig(APIConfig infoConfig, APIConfig historyConfig, List<String> obfuscationKeywords) {
+
+    private APIConfig configFor(ServiceName serviceName) {
+        return Map.of(INFO, infoConfig, HISTORY, historyConfig).get(serviceName);
     }
 
-    public String getApiHostname(String path) {
-        if (path.contains("info")) {
-            return infoapihostname;
-        } else {
-            return historyapihostname;
-        }
+    public String getApiHostname(ServiceName serviceName) {
+        return configFor(serviceName).hostname();
     }
 
-    public int getApiPort(String path) {
-        if (path.contains("info")) {
-            return infoapiport;
-        } else {
-            return historyapiport;
-        }
+    public String getPath(ServiceName serviceName) {
+        return configFor(serviceName).path();
     }
 }

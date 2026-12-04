@@ -1,34 +1,33 @@
 package org.mveeprojects.model;
 
+import org.mveeprojects.config.ServiceName;
+
 public abstract class HttpResult {
 
-    String path;
+    private final ServiceName serviceName;
 
-    int statusCode;
+    private final String path;
 
-    String customerId;
+    private final int statusCode;
 
-    String responseBody = "{}";
+    private final String customerId;
 
-    public HttpResult(String path, int statusCode, String customer_id) {
+    private String responseBody = "{}";
+
+    public HttpResult(ServiceName serviceName, String path, int statusCode, String customerId) {
+        this.serviceName = serviceName;
         this.path = path;
         this.statusCode = statusCode;
-        this.customerId = customer_id;
+        this.customerId = customerId;
     }
 
-    public HttpResult(String path, int statusCode, String customer_id, String responseBody) {
-        this.path = path;
-        this.statusCode = statusCode;
-        this.customerId = customer_id;
+    public HttpResult(ServiceName serviceName, String path, int statusCode, String customerId, String responseBody) {
+        this(serviceName, path, statusCode, customerId);
         this.responseBody = responseBody;
     }
 
-    public String getResponseBody() {
-        return responseBody;
-    }
-
-    public void setResponseBody(String responseBody) {
-        this.responseBody = responseBody;
+    public ServiceName getServiceName() {
+        return serviceName;
     }
 
     public String getPath() {
@@ -41,5 +40,13 @@ public abstract class HttpResult {
 
     public String getCustomerId() {
         return customerId;
+    }
+
+    public String getResponseBody() {
+        return responseBody;
+    }
+
+    public void setResponseBody(String responseBody) {
+        this.responseBody = responseBody;
     }
 }

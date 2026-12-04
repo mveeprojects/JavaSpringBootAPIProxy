@@ -1,5 +1,7 @@
 .idea/*
 .gradle
+.env
+.profileconfig.json
 build/
 !gradle/wrapper/gradle-wrapper.jar
 !**/src/main/**/build/

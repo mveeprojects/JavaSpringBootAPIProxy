@@ -1,7 +1,9 @@
 package org.mveeprojects.model;
 
+import org.mveeprojects.config.ServiceName;
+
 public class UnknownErrorResult extends HttpResult {
-    public UnknownErrorResult(String path, String id) {
-        super(path,500, id);
+    public UnknownErrorResult(ServiceName serviceName, String path, int statusCode, String id) {
+        super(serviceName, path, statusCode, id);
     }
 }
