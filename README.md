@@ -68,14 +68,24 @@ sequenceDiagram
 
     User->>Main: Begin query button + modal
     Main->>Master: Modal submission
-    Master->>BotComm: @Slave {request JSON}
-    BotComm->>Slave: app_mention
-    Slave->>API: Call each API
-    API-->>Slave: Responses
-    Slave->>BotComm: @Master {results JSON}
-    BotComm->>Master: app_mention
+    Master->>Master: Which environment handles this request?
+
+    alt Master's own environment
+        Master->>API: Call each API
+        API-->>Master: Responses
+    else Another environment
+        Master->>BotComm: @Slave {request JSON}
+        BotComm->>Slave: app_mention
+        Slave->>API: Call each API
+        API-->>Slave: Responses
+        Slave->>BotComm: @Master {results JSON}
+        BotComm->>Master: app_mention
+    end
+
     Master->>Main: Post results to the query's thread
 ```
+
+The Master decides per request, based on the environment selected in the modal: requests for its own environment are handled locally, and anything else is passed to the Slave that owns that environment. Downstream APIs means whichever environment's APIs are being called.
 
 In this branch the Master and Slave collapse into one app that calls the downstreams itself, so there's no bot-comm channel and no bot-to-bot mentions.
 
