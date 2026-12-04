@@ -52,6 +52,8 @@ A useful command to keep an eye on running docker containers `watch -n1 'docker 
 
 Once running, the app will be available at localhost on port 80, wiremock will be available on port 8080.
 
+Follow the app logs with `docker-compose logs -f auxilium`.
+
 To shut everything down without re-running, just run `docker-compose down`.
 
 ---

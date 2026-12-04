@@ -10,7 +10,7 @@ echo "--- Shutting down old containers and networks ---"
 docker-compose down
 
 echo "--- Removing old docker image ---"
-docker rmi -f javaspringbootapiproxy-application
+docker rmi -f javaspringbootapiproxy-auxilium
 
 echo "--- Building and running application and wiremock ---"
 docker-compose up -d

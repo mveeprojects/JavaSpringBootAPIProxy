@@ -1,18 +1,19 @@
-version: "3.8"
-
 services:
-  application:
+  auxilium:
     build:
       context: .
       dockerfile: Dockerfile
-    hostname: java-spring-boot-api-proxy
-    container_name: java-spring-boot-api-proxy
+    hostname: auxilium
+    container_name: auxilium
     ports:
       - 80:8080
     restart: on-failure
+    depends_on:
+      - wiremock
 
   wiremock:
     image: wiremock/wiremock
+    container_name: wiremock
     ports:
       - 8080:8080
     volumes:
