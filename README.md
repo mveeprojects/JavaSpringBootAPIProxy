@@ -8,6 +8,17 @@ Stateless UI/Proxy application used to call a series of external REST APIs and p
 
 ---
 
+## Branches
+
+Both branches call the same downstream APIs; they differ only in the frontend users interact with.
+
+| Branch | Frontend |
+|--------|----------|
+| [`main`](https://github.com/mveeprojects/JavaSpringBootAPIProxy/tree/main) (this branch) | HTTP: a Thymeleaf web page, searched from the browser |
+| [`slack-app`](https://github.com/mveeprojects/JavaSpringBootAPIProxy/tree/slack-app) | Slack API: a Slack app (Socket Mode), queried via a button and modal in Slack |
+
+---
+
 ## Table of Contents
 
 * [Tech Stack](#tech-stack).
