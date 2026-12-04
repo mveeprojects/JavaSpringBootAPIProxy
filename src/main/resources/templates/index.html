@@ -25,12 +25,14 @@
             <h2>Summary</h2>
             <table>
                 <tr>
+                    <th>Service</th>
                     <th>Path</th>
                     <th>Status Code</th>
                     <th>Customer ID</th>
                     <th>Response Body</th>
                 </tr>
                 <tr th:each="httpresult: ${search}">
+                    <td th:text="${httpresult.getServiceName}">service</td>
                     <td th:text="${httpresult.getPath}">path</td>
                     <td th:text="${httpresult.getStatusCode}">status code</td>
                     <td th:text="${httpresult.getCustomerId}">customer id</td>

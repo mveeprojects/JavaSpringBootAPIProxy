@@ -13,6 +13,7 @@ Stateless UI/Proxy application used to call a series of external REST APIs and p
 * [Tech Stack](#tech-stack).
 * [Running the application](#running-the-application).
 * [Application Endpoints](#application-endpoints).
+* [Configuration](#configuration).
 * [Wiremock Endpoints](#wiremock-endpoints).
 * [Milestones](#milestones).
   * [MVP1](#mvp1).
@@ -23,11 +24,11 @@ Stateless UI/Proxy application used to call a series of external REST APIs and p
 ---
 
 ## Tech stack
-* Java 21 (requires Java17+ to run)
-* Gradle 8
-* Spring Boot
+* Java 25
+* Gradle 9
+* Spring Boot 4
 * Thymeleaf
-* Jackson
+* Jackson 3
 * Docker
 * Wiremock
 
@@ -56,6 +57,22 @@ The default search view of index.html is loaded by accessing http://localhost:80
 Entering a customer id into the search box and clicking search adds the path and query param as shown below.
 
 Example call with `customer_id` "abc" -> http://localhost/customer/summary?search=abc.
+
+Each downstream API's response is shown with its status: 2xx/3xx as success, 4xx as a client error, 5xx as a server error, and no response as unknown. Fields whose names contain `email` or `phone` are masked at any depth before being displayed.
+
+---
+
+## Configuration
+
+Each downstream API (`ServiceName` `INFO` / `HISTORY`) is configured in [application.properties](src/main/resources/application.properties):
+
+| Property | Env var override | Notes |
+|----------|------------------|-------|
+| `infoapi.host` / `historyapi.host` | `INFO_API_HOST` / `HISTORY_API_HOST` | Scheme, host and port; defaults to `http://wiremock:8080` |
+| `*.path` | | Appended with `/{id}`, or may contain a single `%s` where the id goes |
+| `*.query` | | Optional query string, without the leading `?` |
+| `*.username` / `*.password` | `INFO_API_USERNAME`, `INFO_API_PASSWORD`, … | Optional; basic auth is only sent when a username is set |
+| `obfuscation.keywords` | | Comma-separated field names to mask |
 
 ---
 
@@ -108,11 +125,11 @@ Mappings are stored as JSON under the [wiremock/mappings](./wiremock/mappings) d
 ### MVP2
 
 **Config:**
-* [ ] Add overridable basic auth config for external API calls.
+* [x] Add overridable basic auth config for external API calls.
   * [ ] Consider how best to check and handle errors in config.
 
 **Backend:**
-* [ ] Call external APIs with basic auth.
+* [x] Call external APIs with basic auth.
 
 **Frontend:**
 * [ ] JSON could be collapsable (default as collapsed).

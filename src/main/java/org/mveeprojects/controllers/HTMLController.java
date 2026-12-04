@@ -1,21 +1,19 @@
 package org.mveeprojects.controllers;
 
-import org.mveeprojects.model.HttpResult;
 import org.mveeprojects.services.ProxyService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import java.util.ArrayList;
-import java.util.List;
-
 @Controller
 public class HTMLController {
 
-    @Autowired
-    private ProxyService proxyService;
+    private final ProxyService proxyService;
+
+    public HTMLController(ProxyService proxyService) {
+        this.proxyService = proxyService;
+    }
 
     @RequestMapping("/")
     public String indexController(Model model) {
@@ -25,12 +23,8 @@ public class HTMLController {
 
     @RequestMapping("/customer/summary")
     public String customerSummaryController(@RequestParam String search, Model model) {
-        HttpResult customerInfo = proxyService.callDownstreamAPI("customer/info", search);
-        HttpResult customerHistory = proxyService.callDownstreamAPI("customer/history", search);
-        List<HttpResult> results = new ArrayList<>();
-        results.add(customerInfo);
-        results.add(customerHistory);
-        model.addAttribute("search", results);
+        model.addAttribute("title", "Library Customer Summary");
+        model.addAttribute("search", proxyService.callDownstreamAPIs(search));
         return "index";
     }
 }
