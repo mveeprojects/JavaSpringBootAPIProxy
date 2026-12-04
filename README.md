@@ -16,9 +16,6 @@ Stateless UI/Proxy application used to call a series of external REST APIs and p
 * [Configuration](#configuration).
 * [Wiremock Endpoints](#wiremock-endpoints).
 * [Milestones](#milestones).
-  * [MVP1](#mvp1).
-  * [MVP2](#mvp2).
-  * [MVP3](#mvp3).
 * [Sources](#sources).
 
 ---
@@ -89,64 +86,8 @@ Mappings are stored as JSON under the [wiremock/mappings](./wiremock/mappings) d
 
 ---
 
-## Milestones
-
----
-
-### MVP1
-
-**Initial Setup & Deployment:**
-* [x] Run dockerised wiremock instance with mocked JSON response of an external REST API.
-* [x] Run the application and wiremock together in docker-compose.
-
-**Backend:**
-* [x] Add code to call the external API and send the JSON to the frontend.
-* [x] Render JSON of external API in "pretty print".
-* [x] Handle errors gracefully (404 etc.).
-* [x] Add email to external API response JSON and obfuscate before sending in response to the frontend.
-
-**Frontend:**
-* [ ] Create a simple UI using Thymeleaf.
-  * [x] Form and button for inputting criteria to search by.
-  * [ ] UI needs to be a bit prettier.
-
-**Config:**
-* [x] Move hardcoded references to wiremock url etc. and setup overridable config.
-
-**Testing:**
-* [x] Look into the best unit testing framework to use for Java/Spring.
-* [x] Implement testing for the backend (JUnit).
-  * [x] Refactor code to make testing more granular where possible.
-* [ ] Implement testing for the frontend (HTMLUnit).
-* [x] Ensure that `startup.sh` fails gracefully when the build fails (due to test failures etc.).
-
----
-
-### MVP2
-
-**Config:**
-* [x] Add overridable basic auth config for external API calls.
-  * [ ] Consider how best to check and handle errors in config.
-
-**Backend:**
-* [x] Call external APIs with basic auth.
-
-**Frontend:**
-* [ ] JSON could be collapsable (default as collapsed).
-* [ ] Add equivalent curl (without auth) to the UI.
-
----
-
-### MVP3
-
-**Security:**
-* [ ] SAML/SSO integration.
-* [ ] User/group-specific access permissions.
-* [ ] Authentication & authorisation error handling.
-
----
-
 ## Sources
+
 * mveeprojects.wordpress
   * [Good Thymes with Spring Boot](https://mveeprojects.wordpress.com/2017/11/11/good-thymes-with-spring-boot/).
 * Spring.io
