@@ -12,6 +12,7 @@ This `slack-app` branch replaces the Thymeleaf UI on `main` with a Slack Socket 
 
 * [Tech Stack](#tech-stack).
 * [How it works](#how-it-works).
+* [Auxilium Master–Slave architecture](#auxilium-masterslave-architecture).
 * [Slack app setup](#slack-app-setup).
 * [Running the application](#running-the-application).
 * [Using it in Slack](#using-it-in-slack).
@@ -33,19 +34,50 @@ This `slack-app` branch replaces the Thymeleaf UI on `main` with a Slack Socket 
 
 ## How it works
 
-1. A user @mentions the bot in any channel it has been invited to.
-2. With no customer ID, the bot posts a **Begin query** button in that channel. Clicking it opens a modal asking for a customer ID.
-3. With a customer ID (`@Auxilium abc`) or on modal submit, the bot posts a query message to the channel.
-4. The app calls each downstream API (`customer/info`, `customer/history`) and posts one threaded reply per API. Sensitive fields (`email`, `phone`) are obfuscated first.
-5. A fresh **Begin query** button is posted so it stays at the bottom of the channel.
+1. The user clicks the **Begin query** button in the channel, which opens a modal asking for a customer ID.
+2. On submit, the bot posts a query message to the channel.
+3. The app calls each downstream API (`customer/info`, `customer/history`) and posts one threaded reply per API. Sensitive fields (`email`, `phone`) are obfuscated first.
+4. A fresh **Begin query** button is posted so it stays at the bottom of the channel.
+
+Because there's no channel configuration, the app doesn't know where to post the first button at startup. Mentioning `@Auxilium` in a channel posts it there; after that, users only interact via the button.
 
 Socket Mode means the app opens an outbound websocket to Slack, so no public URL or ingress is needed to run it locally.
 
 Key classes:
-* `slack/CustomerSummaryHandler` — handles app mentions, the button click, and the modal submission.
+* `slack/CustomerSummaryHandler` — posts the button when mentioned, and handles the button click and the modal submission.
 * `services/ProxyService` — calls the downstream APIs and classifies each response (2xx/3xx success, 4xx client error, 5xx server error, otherwise unknown).
 * `services/SlackService` / `services/SlackMessageFormatter` — post to Slack and build the Block Kit messages.
 * `controllers/HealthServer` — `GET /health` on a JDK `HttpServer`.
+
+---
+
+## Auxilium Master–Slave architecture
+
+This branch is a single instance. The full Auxilium splits the same flow across a **Master** and one or more **Slaves**, so that one Slack UI can query downstreams in other environments/regions (each Slave runs where its downstreams are reachable).
+
+Users only ever use the button and modal in the main channel. The Master and Slave are separate Slack bots that talk to each other by **@mentioning one another in a private bot-comm channel**, passing the request and results as JSON in the message text. That's what the at-mentions in Auxilium are for: the Slack Java SDK doesn't reliably deliver bot-to-bot DMs, but `app_mention` events work.
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant Main as Main channel
+    participant Master as Auxilium Master
+    participant BotComm as Private bot-comm channel
+    participant Slave as Auxilium Slave
+    participant API as Downstream APIs
+
+    User->>Main: Begin query button + modal
+    Main->>Master: Modal submission
+    Master->>BotComm: @Slave {request JSON}
+    BotComm->>Slave: app_mention
+    Slave->>API: Call each API
+    API-->>Slave: Responses
+    Slave->>BotComm: @Master {results JSON}
+    BotComm->>Master: app_mention
+    Master->>Main: Post results to the query's thread
+```
+
+In this branch the Master and Slave collapse into one app that calls the downstreams itself, so there's no bot-comm channel and no bot-to-bot mentions.
 
 ---
 
@@ -77,8 +109,9 @@ Without a `.env` (or with blank tokens) the app still starts and serves `/health
 
 ## Using it in Slack
 
-* `@Auxilium` — posts the **Begin query** button; click it and enter a customer ID (e.g. `abc`).
-* `@Auxilium abc` — runs the query for customer `abc` straight away.
+1. Post the button once: mention `@Auxilium` in a channel it has been invited to.
+2. Click **Begin query** and enter a customer ID (e.g. `abc`).
+3. Results appear in the thread of the query message, and a new button is posted below.
 
 Customer `abc` is mocked for both APIs; any other ID returns a 404 from Wiremock, which is shown as a client error in the thread.
 

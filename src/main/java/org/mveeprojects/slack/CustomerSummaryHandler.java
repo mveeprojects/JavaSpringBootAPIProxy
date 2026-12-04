@@ -25,13 +25,10 @@ import java.util.Optional;
 import java.util.concurrent.Executor;
 
 /**
- * Entry point for all user interaction from Slack. The app has no configured channel; it responds in
- * whichever channel it is @mentioned in:
- * <ul>
- *   <li>{@code @Auxilium} — posts the "Begin query" button, which opens a modal asking for a customer ID</li>
- *   <li>{@code @Auxilium <customerId>} — runs the query straight away</li>
- * </ul>
- * Either way a query message is posted to the channel and each downstream result is posted to its thread.
+ * Entry point for all user interaction from Slack. The app has no configured channel, so mentioning
+ * {@code @Auxilium} in a channel posts the "Begin query" button there. The button opens a modal asking
+ * for a customer ID; on submit a query message is posted to the channel and each downstream result is
+ * posted to its thread.
  */
 @Component
 public class CustomerSummaryHandler {
@@ -66,14 +63,8 @@ public class CustomerSummaryHandler {
     }
 
     private Response handleAppMention(EventsApiPayload<AppMentionEvent> payload, EventContext ctx) {
-        AppMentionEvent event = payload.getEvent();
-        String channel = event.getChannel();
-        Optional<String> customerId = extractCustomerId(event.getText());
-
-        queryExecutor.execute(() -> customerId.ifPresentOrElse(
-                id -> runQuery(channel, event.getUser(), id),
-                () -> slackService.postButtonMessage(channel)));
-
+        String channel = payload.getEvent().getChannel();
+        queryExecutor.execute(() -> slackService.postButtonMessage(channel));
         return ctx.ack();
     }
 
@@ -116,21 +107,6 @@ public class CustomerSummaryHandler {
                     "Failed to fetch the customer summary due to an unexpected error.");
         }
         slackService.postButtonMessage(channel);
-    }
-
-    /**
-     * Strips the leading bot mention(s) from app_mention text and returns the first remaining word,
-     * e.g. {@code "<@U123> abc"} -> {@code "abc"}; empty if nothing follows the mention.
-     */
-    static Optional<String> extractCustomerId(String text) {
-        if (text == null) {
-            return Optional.empty();
-        }
-        String remainder = text.replaceAll("<@[^>]+>", " ").trim();
-        if (remainder.isEmpty()) {
-            return Optional.empty();
-        }
-        return Optional.of(remainder.split("\\s+")[0]);
     }
 
     private static String getInputValue(Map<String, Map<String, ViewState.Value>> stateValues) {

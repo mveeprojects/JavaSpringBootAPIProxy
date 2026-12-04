@@ -20,4 +20,4 @@ sleep 1
 docker ps -a
 
 echo "Health check: http://localhost/health"
-echo "In Slack: /invite @Auxilium to a channel, then @Auxilium (button) or @Auxilium abc (direct query)"
+echo "In Slack: /invite @Auxilium to a channel, then @Auxilium to post the Begin query button"

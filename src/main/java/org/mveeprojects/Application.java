@@ -30,7 +30,7 @@ public class Application {
             }
             try {
                 socketModeApp.startAsync();
-                logger.info("Slack Socket Mode app started - @mention the bot in a channel it has been invited to.");
+                logger.info("Slack Socket Mode app started - @mention the bot in a channel it has been invited to for the Begin query button.");
             } catch (Exception e) {
                 logger.error("Failed to start Slack Socket Mode app - check SLACK_BOT_TOKEN and SLACK_APP_TOKEN.", e);
             }
